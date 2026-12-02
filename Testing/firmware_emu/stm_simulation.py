@@ -8,7 +8,7 @@ import serial
 
 from uart_logger import UartLogger
 
-SCRIPT_DIR = os.path.join(Path(__file__).parent, "Emulation")
+SCRIPT_DIR = str(Path(__file__).parent)
 
 class StmSimulation:
     def __init__(self):

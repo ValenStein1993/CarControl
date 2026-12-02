@@ -1,0 +1,24 @@
+# Docker/compose.carla.yaml
+services:
+  carla:
+    image: carlasim/carla:0.9.16
+    network_mode: host
+    devices: ["nvidia.com/gpu=all"]          # CDI, same as --device on the command line
+    command: bash ./CarlaUE4.sh -RenderOffScreen -nosound -quality-level=Low
+
+  bridge:
+    image: carcontrol-carla
+    network_mode: host
+    environment: [FASTDDS_BUILTIN_TRANSPORTS=UDPv4]
+    depends_on: [carla]
+    command: bash -c "source App/install/setup.bash && source Testing/carla_sim/install/setup.bash
+                      && ros2 launch carla_bridge bridge.launch.py"
+
+  stack:
+    image: carcontrol-carla
+    network_mode: host
+    environment: [FASTDDS_BUILTIN_TRANSPORTS=UDPv4]
+    depends_on: [bridge]
+    command: bash -c "source App/install/setup.bash
+                      && (ros2 launch foxglove_bridge foxglove_bridge_launch.xml &)
+                      && ros2 launch startup launch_nodes.py use_sim_time:=true"

@@ -7,9 +7,9 @@ cd "$ROOT/App"
 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Debug
 source "$ROOT/App/install/setup.bash"
 
-cd "$ROOT/Testing/ros_simulation"
+cd "$ROOT/Testing/gazebo_sim"
 colcon build
-source "$ROOT/Testing/ros_simulation/install/setup.bash"
+source "$ROOT/Testing/gazebo_sim/install/setup.bash"
 
-python3 "$ROOT/Testing/ros_simulation/install/model/share/model/src/generate_model.py"
+python3 "$ROOT/Testing/gazebo_sim/install/model/share/model/src/generate_model.py"
 ros2 launch startup_sim launch_simulation.py

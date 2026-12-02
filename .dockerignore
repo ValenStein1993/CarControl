@@ -1,7 +1,7 @@
 # only the two ROS workspaces' sources and the entrypoint go into the build context
 *
 !App/src
-!Testing/ros_simulation/src
+!Testing/gazebo_sim/src
 !Docker/entrypoint.sh
 
 # local build output that ended up inside src

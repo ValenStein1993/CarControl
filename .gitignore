@@ -12,13 +12,13 @@ Controller/Build
 External
 __pycache__
 Testing/logs
-Testing/Emulation/*.txt.*
+Testing/firmware_emu/*.txt.*
 App/build
 App/install
 App/log
-Testing/ros_simulation/install
-Testing/ros_simulation/build
-Testing/ros_simulation/log
+Testing/gazebo_sim/install
+Testing/gazebo_sim/build
+Testing/gazebo_sim/log
 build
 
 .vscode/browse.vc.db*

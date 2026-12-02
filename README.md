@@ -93,7 +93,7 @@ The controller splits the path at direction changes and applies a Stanley law to
 - **Steering:** heading error plus `atan(k · cte / (v_soft + v_max))`
 - **Speed:** reduced as the steering error grows, with stricter limits when reversing or in high-risk areas
 
-### Simulation (`Testing/ros_simulation`)
+### Simulation (`Testing/gazebo_sim`)
 
 - `generate_model.py` renders the Gazebo car model from `config.yaml`, keeping simulation and software parameters consistent.
 - A forked Ackermann steering plugin drives the vehicle.
@@ -133,7 +133,7 @@ docker build -f Docker/Dockerfile -t carcontrol-sim .
 docker run --rm -it --shm-size=1g -p 127.0.0.1:8765:8765 carcontrol-sim
 ```
 
-Open [Foxglove](https://foxglove.dev), connect to `ws://localhost:8765`, and import the layout from `Testing/ros_simulation/src/startup/src/foxglove.json`.
+Open [Foxglove](https://foxglove.dev), connect to `ws://localhost:8765`, and import the layout from `Testing/gazebo_sim/src/startup/src/foxglove.json`.
 
 ### Run natively
 
@@ -182,7 +182,8 @@ App/src/
   startup/      launch file for the autonomy stack
 Controller/     STM32 firmware
 Testing/
-  ros_simulation/   Gazebo model, worlds, plugins, bridge
+  gazebo_sim/       Gazebo model, worlds, plugins, bridge
+  firmware_emu/     Renode emulation of the STM32 firmware
 Docker/         simulation image
 Scripts/        build, run, and cloud scripts
 CAD/            mechanical parts
