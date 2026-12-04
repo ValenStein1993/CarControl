@@ -4,7 +4,7 @@
 
 #include "costmap/costmap.hpp"
 #include "rclcpp/rclcpp.hpp"
-#include "common/config.hpp"
+#include "common/config_topics.hpp"
 
 using namespace std::chrono_literals;
 using std::placeholders::_1;

@@ -10,6 +10,11 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution, LaunchConfiguration, PythonExpression
 from launch_ros.substitutions import FindPackageShare
 
+x_init = -1.125
+y_init = -1.35
+yaw_init = 1.57
+x_target = 1.125
+y_target = 1.35
 
 def generate_launch_description():
     config_abs = os.path.join(get_package_share_directory('common'), 'config', 'config.yaml')
@@ -27,7 +32,6 @@ def generate_launch_description():
     gz_launch_path = PathJoinSubstitution([ros_gz_sim_pkg_path, 'launch', 'gz_sim.launch.py'])
     gz_spawn_model_path = PathJoinSubstitution([ros_gz_sim_pkg_path, 'launch', 'gz_spawn_model.launch.py'])
 
-    # headless:=true -> no RViz/PlotJuggler, sensors rendered via EGL without a display (Docker / cloud VM)
     headless = LaunchConfiguration('headless')
     headless_flag = PythonExpression(["'--headless-rendering' if '", headless, "' == 'true' else ''"])
 
@@ -48,10 +52,10 @@ def generate_launch_description():
                 'world': 'maze_world_demo',
                 'file': carmodel_abs,
                 'entity_name': 'CarModel',
-                'x': f"{config['position']['x_init']}",
-                'y': f"{config['position']['y_init']}",
+                'x': f"{x_init}",
+                'y': f"{y_init}",
                 'z': '0.0',
-                'Y': f"{config['position']['yaw_init']}",
+                'Y': f"{yaw_init}",
             }.items(),
         ),
         Node(

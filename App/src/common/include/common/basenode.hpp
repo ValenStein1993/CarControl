@@ -3,7 +3,6 @@
 #include <chrono>
 
 #include "rclcpp/rclcpp.hpp"
-#include "common/config.hpp"
 
 
 class BaseNode : public rclcpp::Node {

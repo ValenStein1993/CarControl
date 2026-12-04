@@ -6,20 +6,33 @@ project(common)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-set(YAML_FILE "${CMAKE_CURRENT_SOURCE_DIR}/config/config.yaml")
-set(HEADER_FILE "${CMAKE_CURRENT_BINARY_DIR}/config/config.hpp")
+if(NOT EXISTS "${VEHICLE_CONFIG}")
+  message(FATAL_ERROR "Vehicle configuration yaml file not found! Please specify as -DVEHICLE_CONFIG=<path_to_yaml>.")
+endif()
+
+set(HEADER_FILE_VEH "${CMAKE_CURRENT_BINARY_DIR}/config/config_veh.hpp")
+
+set(HEADER_FILE_TOPICS "${CMAKE_CURRENT_BINARY_DIR}/config/config_topics.hpp")
+set(YAML_FILE_TOPICS "${CMAKE_CURRENT_SOURCE_DIR}/config/config_topics.yaml")
 set(SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/config/gen_config_hpp.py")
 
-# Tell CMake to run Python when config.yaml updates
 add_custom_command(
-    OUTPUT "${HEADER_FILE}"
-    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${YAML_FILE}" "${HEADER_FILE}"
-    DEPENDS "${YAML_FILE}" "${SCRIPT_FILE}"
+    OUTPUT "${HEADER_FILE_VEH}"
+    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${VEHICLE_CONFIG}" "${HEADER_FILE_VEH}"
+    DEPENDS "${VEHICLE_CONFIG}" "${SCRIPT_FILE}"
     VERBATIM
     COMMENT "Generating C++ header from YAML"
 )
 
-add_custom_target(common_config_header ALL DEPENDS "${HEADER_FILE}")
+add_custom_command(
+    OUTPUT "${HEADER_FILE_TOPICS}"
+    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${YAML_FILE_TOPICS}" "${HEADER_FILE_TOPICS}"
+    DEPENDS "${YAML_FILE_TOPICS}" "${SCRIPT_FILE}"
+    VERBATIM
+    COMMENT "Generating C++ header from YAML"
+)
+
+add_custom_target(common_config_header ALL DEPENDS "${HEADER_FILE_VEH}" "${HEADER_FILE_TOPICS}")
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -58,7 +71,7 @@ install(
 )
 
 install(
-  FILES "${HEADER_FILE}"
+  FILES "${HEADER_FILE_VEH}" "${HEADER_FILE_TOPICS}"
   DESTINATION include/common
 )
 

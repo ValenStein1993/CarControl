@@ -2,7 +2,9 @@
 *
 !App/src
 !Testing/gazebo_sim/src
-!Docker/entrypoint.sh
+!Testing/carla_sim/src
+!Integration/Docker/entrypoint.sh
+!Integration/Scripts
 
 # local build output that ended up inside src
 **/build

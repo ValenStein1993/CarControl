@@ -9,7 +9,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include "common/config.hpp"
+#include "common/config_veh.hpp"
 
 namespace Config::Costmap {
     constexpr uint8_t cost_free = 0;
@@ -27,8 +27,7 @@ namespace Config::Vehicle {
 namespace Config::Footprint {
     constexpr int n_circles = 3;
     constexpr float spacing = Config::Vehicle::length / n_circles;
-    const float radius = std::sqrt(0.25f * spacing * spacing + 0.25f * Config::Vehicle::width * Config::Vehicle::width)
-                                + 0.5f * config_occgrid_resolution;
+    const float radius = std::sqrt(0.25f * spacing * spacing + 0.25f * Config::Vehicle::width * Config::Vehicle::width);
 }
 
 namespace Config::Planner {

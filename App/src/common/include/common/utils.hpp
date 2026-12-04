@@ -1,7 +1,7 @@
 #pragma once
 #include "rclcpp/rclcpp.hpp"
 
-#include "common/config.hpp"
+#include "common/config_topics.hpp"
 #include <cmath>
 #include <utility>
 #include <nav_msgs/msg/map_meta_data.hpp>

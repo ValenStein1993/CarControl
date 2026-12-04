@@ -17,7 +17,8 @@
 #include "car_msgs/msg/motion_control.hpp"
 #include <sensor_msgs/msg/laser_scan.hpp>
 #include <geometry_msgs/msg/point.hpp>
-#include "common/config.hpp"
+#include "common/config_veh.hpp"
+#include "common/config_topics.hpp"
 #include "common/utils.hpp"
 #include "common/config_app.hpp"
 #include "common/datatypes.hpp"

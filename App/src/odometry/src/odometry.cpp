@@ -6,7 +6,8 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "odometry/odometry.hpp"
-#include "common/config.hpp"
+#include "common/config_topics.hpp"
+#include "common/config_veh.hpp"
 #include "common/utils.hpp"
 
 #include "car_msgs/msg/sensor_measurements.hpp"
