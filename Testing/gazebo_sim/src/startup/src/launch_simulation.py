@@ -17,9 +17,9 @@ x_target = 1.125
 y_target = 1.35
 
 def generate_launch_description():
-    config_abs = os.path.join(get_package_share_directory('common'), 'config', 'config.yaml')
+    config_abs = os.path.join(get_package_share_directory('common'), 'model', 'config_interface.yaml')
     with open(config_abs, 'r') as f:
-        config = yaml.safe_load(f)
+        config_interf = yaml.safe_load(f)
 
     model_abs = get_package_share_directory('model')
     startup_abs = get_package_share_directory('startup_sim')
@@ -63,6 +63,30 @@ def generate_launch_description():
             executable='parameter_bridge',
             arguments=[
                 '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'
+            ],
+            output='screen',
+        ),
+        Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            arguments=[
+                f"{config_interf['topics']['sensors']['imu']}@sensor_msgs/msg/Imu[gz.msgs.IMU"
+            ],
+            output='screen',
+        ),
+        Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            arguments=[
+                f"{config_interf['topics']['sensors']['lidar']}@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan"
+            ],
+            output='screen',
+        ),
+        Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            arguments=[
+                f"{config_interf['topics']['motionControl']}@geometry_msgs/msg/Twist]gz.msgs.Twist"
             ],
             output='screen',
         ),

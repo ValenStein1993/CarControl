@@ -18,7 +18,7 @@
 #include <sensor_msgs/msg/laser_scan.hpp>
 #include <geometry_msgs/msg/point.hpp>
 #include "common/config_veh.hpp"
-#include "common/config_topics.hpp"
+#include "common/config_interface.hpp"
 #include "common/utils.hpp"
 #include "common/config_app.hpp"
 #include "common/datatypes.hpp"
@@ -41,30 +41,30 @@ Controller::Controller()
   add_timer(100ms, &Controller::publish_closestNode);
 
   pub_debug_ = create_publisher<car_msgs::msg::DebugController>(
-    static_cast<std::string>(config_topics_debugController), 10);
+    static_cast<std::string>(Config::Topics::Debug::controller), 10);
   pub_motionControl_ = create_publisher<car_msgs::msg::MotionControl>(
-    static_cast<std::string>(config_topics_motionControl), 10);
+    static_cast<std::string>(interf_topics_motionControl), 10);
   pub_closestNodeDisp_ = create_publisher<geometry_msgs::msg::PoseStamped>(
-    static_cast<std::string>(config_topics_closestNodeDisp), 10);
+    static_cast<std::string>(Config::Topics::closestNodeDisp), 10);
   pub_closestNode_ = create_publisher<car_msgs::msg::PathNode>(
-    static_cast<std::string>(config_topics_closestNode), 10);
+    static_cast<std::string>(Config::Topics::closestNode), 10);
   pub_closestNodePathDisp_ = create_publisher<geometry_msgs::msg::PoseStamped>(
-    static_cast<std::string>(config_topics_closestNodePath), 10);
+    static_cast<std::string>(Config::Topics::closestNodePath), 10);
 
   sub_vehiclePose_ = create_subscription<geometry_msgs::msg::PoseStamped>(
-    static_cast<std::string>(config_topics_poseCrtgrphr), 10, 
+    static_cast<std::string>(Config::Topics::poseCrtgrphr), 10, 
     std::bind(&Controller::callback_vehiclePose, this, _1));
   sub_path_ = create_subscription<nav_msgs::msg::Path>(
-    static_cast<std::string>(config_topics_globalPath), 10, 
+    static_cast<std::string>(Config::Topics::globalPath), 10, 
     std::bind(&Controller::callback_path, this, _1));
   sub_laserScan_ = create_subscription<sensor_msgs::msg::LaserScan>(
-    static_cast<std::string>(config_topics_laserScan), 10, 
+    static_cast<std::string>(interf_topics_lidar), 10, 
     std::bind(&Controller::callback_laserscan, this, _1));
   sub_measurements_ = create_subscription<car_msgs::msg::SensorMeasurements>(
 		static_cast<std::string>(config_topics_sensorMeasurements), 10,
 		std::bind(&Controller::callback_measurements, this, _1));
   sub_occGrid_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
-    static_cast<std::string>(config_topics_costMap), 10, 
+    static_cast<std::string>(Config::Topics::costMap), 10, 
     std::bind(&Controller::callback_occGrid, this, _1));
 
   tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());

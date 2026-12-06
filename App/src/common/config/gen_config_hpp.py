@@ -3,11 +3,12 @@
 Generate a C++ header of `inline constexpr` config constants from a YAML file.
 
 Every leaf in the YAML tree becomes one variable named
-    config_<key1>_<key2>_..._<keyN>
+    <prefix>_<key1>_<key2>_..._<keyN>
 following the path of keys down to that leaf.
 
 Usage:
-    python3 gen_config_hpp.py <input.yaml> <output.hpp>
+    python3 gen_config_hpp.py <input.yaml> <output.hpp> <prefix>
+    e.g. prefix "config" for the vehicle config, "interf" for the interface config
 """
 
 import sys
@@ -43,17 +44,17 @@ def collect_leaves(node, prefix, out):
             "or extend collect_leaves to emit a std::array."
         )
     else:
-        identifier = "config_" + "_".join(prefix)
+        identifier = "_".join(prefix)
         cpp_type, literal = cpp_type_and_literal(node)
         out.append((identifier, cpp_type, literal))
 
 
-def generate_header(yaml_path: Path) -> str:
+def generate_header(yaml_path: Path, prefix: str) -> str:
     with open(yaml_path, "r") as f:
         data = yaml.safe_load(f)
 
     leaves = []
-    collect_leaves(data, [], leaves)
+    collect_leaves(data, [prefix], leaves)
 
     seen = set()
     for identifier, _, _ in leaves:
@@ -76,14 +77,15 @@ def generate_header(yaml_path: Path) -> str:
 
 
 def main():
-    if len(sys.argv) != 3:
-        print(f"usage: {sys.argv[0]} <config.yaml> <config.hpp>", file=sys.stderr)
+    if len(sys.argv) != 4:
+        print(f"usage: {sys.argv[0]} <config.yaml> <config.hpp> <prefix>", file=sys.stderr)
         sys.exit(1)
 
     yaml_path = Path(sys.argv[1]).expanduser()
     out_path = Path(sys.argv[2]).expanduser()
+    prefix = sys.argv[3]
 
-    header = generate_header(yaml_path)
+    header = generate_header(yaml_path, prefix)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(header)
     print(f"wrote {out_path}")

@@ -1,0 +1,23 @@
+topics:
+  motionControl: /motion_control
+  positionAct: /position_act
+  sensors:
+    imu: /sensors/imu
+    lidar: /sensors/lidar
+    steeringAngle: /sensors/steering_angle
+    wheelencoder: /sensors/wheelencoder
+    calibration: /sensors/calibration
+
+frames:
+  map: map
+  odom: odom
+  vehicle:
+    chassis: base_link
+    lidar: lidar_link
+    imu: imu_link
+    front_axle: front_axle_link
+    rear_axle: rear_axle_link
+
+
+
+

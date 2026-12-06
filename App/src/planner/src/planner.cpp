@@ -17,7 +17,7 @@
 #include "car_msgs/msg/motion_control.hpp"
 #include "car_msgs/msg/debug_planner.hpp"
 #include <sensor_msgs/msg/laser_scan.hpp>
-#include "common/config_topics.hpp"
+#include "common/config_interface.hpp"
 #include "common/config_veh.hpp"
 #include "common/utils.hpp"
 #include "common/config_app.hpp"
@@ -64,23 +64,23 @@ Planner::Planner()
   add_timer(1000ms, &Planner::publish_path);
 
   pub_debug_ = create_publisher<car_msgs::msg::DebugPlanner>(
-    static_cast<std::string>(config_topics_debugPlanner), 10);
+    static_cast<std::string>(Config::Topics::Debug::planner), 10);
   pub_path_ = create_publisher<nav_msgs::msg::Path>(
-    static_cast<std::string>(config_topics_globalPath), 10);
+    static_cast<std::string>(Config::Topics::globalPath), 10);
   pub_footprint_ = create_publisher<geometry_msgs::msg::PolygonStamped>(
-    static_cast<std::string>(config_topics_vehicleFootprint), 10);
+    static_cast<std::string>(Config::Topics::vehicleFootprint), 10);
 
   sub_vehiclePose_ = create_subscription<geometry_msgs::msg::PoseStamped>(
-    static_cast<std::string>(config_topics_poseCrtgrphr), 10, 
+    static_cast<std::string>(Config::Topics::poseCrtgrphr), 10, 
     std::bind(&Planner::callback_vehiclePose, this, _1));
   sub_occGrid_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
-    static_cast<std::string>(config_topics_costMap), 10, 
+    static_cast<std::string>(Config::Topics::costMap), 10, 
     std::bind(&Planner::callback_occGrid, this, _1));
   sub_laserScan_ = create_subscription<sensor_msgs::msg::LaserScan>(
-    static_cast<std::string>(config_topics_laserScan), 10, 
+    static_cast<std::string>(interf_topics_sensor_lidar), 10, 
     std::bind(&Planner::callback_laserScan, this, _1));
   sub_closestNode_ = create_subscription<car_msgs::msg::PathNode>(
-    static_cast<std::string>(config_topics_closestNode), 10, 
+    static_cast<std::string>(Config::Topics::closestNode), 10, 
     std::bind(&Planner::callback_closestNode, this, _1));
 
   tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());

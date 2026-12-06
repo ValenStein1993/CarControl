@@ -58,11 +58,11 @@
                 <always_on>1</always_on>
                 <update_rate>10</update_rate>
                 <visualize>true</visualize>
-                <topic>/imu_sensor</topic>
+                <topic>{{ topics.sensors.imu }}</topic>
             </sensor>
             <sensor name='gpu_lidar' type='gpu_lidar'>
                 <pose relative_to='chassis'>{{ sensors.lidar.pos_chassis.x }} {{ sensors.lidar.pos_chassis.y }} {{ sensors.lidar.pos_chassis.z }} 0 0 0</pose>
-                <topic>/lidar_sensor</topic>
+                <topic>{{ topics.sensors.lidar }}</topic>
                 <update_rate>10</update_rate>
                 <ray>
                     <scan>

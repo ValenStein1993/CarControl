@@ -4,7 +4,8 @@
 
 #include "costmap/costmap.hpp"
 #include "rclcpp/rclcpp.hpp"
-#include "common/config_topics.hpp"
+#include "common/config_interface.hpp"
+#include "common/config_app.hpp"
 
 using namespace std::chrono_literals;
 using std::placeholders::_1;
@@ -13,10 +14,10 @@ CostMap::CostMap()
   : BaseNode("costmap") {
 
   pub_costMap_ = create_publisher<nav_msgs::msg::OccupancyGrid>(
-    static_cast<std::string>(config_topics_costMap), 10);
+    static_cast<std::string>(Config::Topics::costMap), 10);
 
   sub_occGrid_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
-    static_cast<std::string>(config_topics_occupancyGrid), 10, 
+    static_cast<std::string>(Config::Topics::occupancyGrid), 10, 
     std::bind(&CostMap::callback_occGrid, this, _1));
 }
 

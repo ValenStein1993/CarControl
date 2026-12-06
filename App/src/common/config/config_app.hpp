@@ -33,3 +33,21 @@ namespace Config::Footprint {
 namespace Config::Planner {
     constexpr float maxSteering = 0.9f * config_vehicle_max_steering;
 }
+
+namespace Config::Topics {
+    constexpr std::string_view occupancyGrid = "/occupancy_grid";
+    constexpr std::string_view costMap = "/costmap";
+    constexpr std::string_view globalPath = "/global_path";
+    constexpr std::string_view vehicleFootprint = "/vehicle_footprint";
+    constexpr std::string_view closestNode = "/path/closest_node";
+    constexpr std::string_view closestNodeDisp = "/path/closest_node_disp";
+    constexpr std::string_view closestNodePath = "/path/closest_node_path";
+    constexpr std::string_view motionControl = "/motion_control";
+    constexpr std::string_view odomEkf = "/odom";
+    constexpr std::string_view poseCrtgrphr = "/tracked_pose";
+
+    namespace Debug {
+        constexpr std::string_view planner = "/debug/planner";
+        constexpr std::string_view controller = "/debug/controller";
+    }   
+}

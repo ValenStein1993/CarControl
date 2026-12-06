@@ -6,9 +6,10 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "odometry/odometry.hpp"
-#include "common/config_topics.hpp"
+#include "common/config_interface.hpp"
 #include "common/config_veh.hpp"
 #include "common/utils.hpp"
+#include "common/config_app.hpp"
 
 #include "car_msgs/msg/sensor_measurements.hpp"
 #include "car_msgs/msg/sensor_calibration.hpp"
@@ -29,16 +30,16 @@ Odometry::Odometry()
   : BaseNode("odometry") {
 
 	pub_odomEkf_ = create_publisher<nav_msgs::msg::Odometry>(
-		static_cast<std::string>(config_topics_odomEkf), 10);
+		static_cast<std::string>(Config::Topics::odomEkf), 10);
 
 	sub_measurements_ = create_subscription<car_msgs::msg::SensorMeasurements>(
 		static_cast<std::string>(config_topics_sensorMeasurements), 10,
 		std::bind(&Odometry::callback_measurements, this, _1));
 	sub_calibration_ = create_subscription<car_msgs::msg::SensorCalibration>(
-		static_cast<std::string>(config_topics_sensorCalibration), 10,
+		static_cast<std::string>(interf_topics_sensorCalibration), 10,
 		std::bind(&Odometry::callback_calibration, this, _1));
 	sub_motionControl_ = create_subscription<car_msgs::msg::MotionControl>(
-		static_cast<std::string>(config_topics_motionControl), 10,
+		static_cast<std::string>(interf_topics_motionControl), 10,
 		std::bind(&Odometry::callback_motionControl, this, _1));
 
 	tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());

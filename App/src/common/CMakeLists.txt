@@ -6,33 +6,41 @@ project(common)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-if(NOT EXISTS "${VEHICLE_CONFIG}")
-  message(FATAL_ERROR "Vehicle configuration yaml file not found! Please specify as -DVEHICLE_CONFIG=<path_to_yaml>.")
+if(NOT DEFINED VEHICLE_CONFIG)
+  message(WARNING "VEHICLE_CONFIG not set, using default")
+  set(VEHICLE_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/config/templ_config_veh.yaml")
+elseif(NOT EXISTS "${VEHICLE_CONFIG}")
+  message(FATAL_ERROR "VEHICLE_CONFIG not found: ${VEHICLE_CONFIG}")
+endif()
+
+if(NOT DEFINED INTERFACE_CONFIG)
+  message(WARNING "INTERFACE_CONFIG not set, using default")
+  set(INTERFACE_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/config/templ_config_interface.yaml")
+elseif(NOT EXISTS "${INTERFACE_CONFIG}")
+  message(FATAL_ERROR "INTERFACE_CONFIG not found: ${INTERFACE_CONFIG}")
 endif()
 
 set(HEADER_FILE_VEH "${CMAKE_CURRENT_BINARY_DIR}/config/config_veh.hpp")
-
-set(HEADER_FILE_TOPICS "${CMAKE_CURRENT_BINARY_DIR}/config/config_topics.hpp")
-set(YAML_FILE_TOPICS "${CMAKE_CURRENT_SOURCE_DIR}/config/config_topics.yaml")
+set(HEADER_FILE_INTERFACE "${CMAKE_CURRENT_BINARY_DIR}/config/config_interface.hpp")
 set(SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/config/gen_config_hpp.py")
 
 add_custom_command(
     OUTPUT "${HEADER_FILE_VEH}"
-    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${VEHICLE_CONFIG}" "${HEADER_FILE_VEH}"
+    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${VEHICLE_CONFIG}" "${HEADER_FILE_VEH}" config
     DEPENDS "${VEHICLE_CONFIG}" "${SCRIPT_FILE}"
     VERBATIM
-    COMMENT "Generating C++ header from YAML"
+    COMMENT "Generating config_veh.hpp from ${VEHICLE_CONFIG}"
 )
 
 add_custom_command(
-    OUTPUT "${HEADER_FILE_TOPICS}"
-    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${YAML_FILE_TOPICS}" "${HEADER_FILE_TOPICS}"
-    DEPENDS "${YAML_FILE_TOPICS}" "${SCRIPT_FILE}"
+    OUTPUT "${HEADER_FILE_INTERFACE}"
+    COMMAND ${Python3_EXECUTABLE} "${SCRIPT_FILE}" "${INTERFACE_CONFIG}" "${HEADER_FILE_INTERFACE}" interf
+    DEPENDS "${INTERFACE_CONFIG}" "${SCRIPT_FILE}"
     VERBATIM
-    COMMENT "Generating C++ header from YAML"
+    COMMENT "Generating config_interface.hpp from ${INTERFACE_CONFIG}"
 )
 
-add_custom_target(common_config_header ALL DEPENDS "${HEADER_FILE_VEH}" "${HEADER_FILE_TOPICS}")
+add_custom_target(common_config_header ALL DEPENDS "${HEADER_FILE_VEH}" "${HEADER_FILE_INTERFACE}")
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -71,7 +79,7 @@ install(
 )
 
 install(
-  FILES "${HEADER_FILE_VEH}" "${HEADER_FILE_TOPICS}"
+  FILES "${HEADER_FILE_VEH}" "${HEADER_FILE_INTERFACE}"
   DESTINATION include/common
 )
 
