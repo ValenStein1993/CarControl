@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
 # scripts/run_sim.sh
 set -e
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 
 source "$ROOT/App/install/setup.bash"
-
-cd "$ROOT/Testing/gazebo_sim"
-colcon build
 source "$ROOT/Testing/gazebo_sim/install/setup.bash"
 
 python3 "$ROOT/Testing/gazebo_sim/install/model/share/model/src/generate_model.py"

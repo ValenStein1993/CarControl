@@ -64,6 +64,7 @@
                 <pose relative_to='chassis'>{{ sensors.lidar.pos_chassis.x }} {{ sensors.lidar.pos_chassis.y }} {{ sensors.lidar.pos_chassis.z }} 0 0 0</pose>
                 <topic>{{ topics.sensors.lidar }}</topic>
                 <update_rate>10</update_rate>
+                <gz_frame_id>{{ frames.vehicle.lidar }}</gz_frame_id>
                 <ray>
                     <scan>
                         <horizontal>
@@ -355,7 +356,7 @@
             <wheel_separation>{{ vehicle.wheeltrack }}</wheel_separation>
             <wheel_radius>{{ vehicle.wheels.radius }}</wheel_radius>
             <odom_publish_frequency>10</odom_publish_frequency>
-            <topic>cmd_vel</topic>
+            <topic>{{ topics.motionControl}}</topic>
         </plugin>
         <plugin 
             filename="libgazebo_msg_bridge.so"

@@ -9,11 +9,5 @@ source "$ROOT/App/install/setup.bash"
 source "$ROOT/Testing/gazebo_sim/install/setup.bash"
 
 # run_sim.sh
-python3 "$ROOT/Testing/gazebo_sim/install/model/share/model/src/generate_model.py"
-ros2 launch startup_sim launch_simulation.py headless:=true &
-
-# give Gazebo time to start and spawn the car
-sleep 15
-
-# run_app.sh
-ros2 launch startup launch_nodes.py
+cd "$ROOT/Testing/gazebo_sim/scripts"
+./run_sim.sh

@@ -1,3 +1,6 @@
+map:
+  resolution: 0.02
+
 sensors:
   imu:
     pos_chassis:

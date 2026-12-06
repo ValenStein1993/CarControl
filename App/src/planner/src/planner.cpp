@@ -77,7 +77,7 @@ Planner::Planner()
     static_cast<std::string>(Config::Topics::costMap), 10, 
     std::bind(&Planner::callback_occGrid, this, _1));
   sub_laserScan_ = create_subscription<sensor_msgs::msg::LaserScan>(
-    static_cast<std::string>(interf_topics_sensor_lidar), 10, 
+    static_cast<std::string>(interf_topics_sensors_lidar), 10, 
     std::bind(&Planner::callback_laserScan, this, _1));
   sub_closestNode_ = create_subscription<car_msgs::msg::PathNode>(
     static_cast<std::string>(Config::Topics::closestNode), 10, 
@@ -150,7 +150,7 @@ void Planner::publish_path() {
 
   nav_msgs::msg::Path pathMsg;
   pathMsg.header.stamp = get_clock()->now();
-  pathMsg.header.frame_id = config_frames_map;
+  pathMsg.header.frame_id = interf_frames_map;
 
   for (const auto& p : path_) {
     geometry_msgs::msg::PoseStamped pose;
@@ -183,7 +183,7 @@ void Planner::publish_footprint() {
 
   geometry_msgs::msg::PolygonStamped footprintMsg;
   footprintMsg.header.stamp = get_clock()->now();
-  footprintMsg.header.frame_id = config_frames_vehicle_chassis;
+  footprintMsg.header.frame_id = interf_frames_vehicle_chassis;
 
   const float halfLength = 0.5f * (config_vehicle_chassis_main_length + config_vehicle_chassis_front_length);
   const float halfWidth = 0.5f * (config_vehicle_wheeltrack + config_vehicle_wheels_width);

@@ -83,6 +83,9 @@ install(
   DESTINATION include/common
 )
 
+install(FILES "${VEHICLE_CONFIG}"   DESTINATION share/common/config RENAME config_veh.yaml)
+install(FILES "${INTERFACE_CONFIG}" DESTINATION share/common/config RENAME config_interface.yaml)
+
 # Install shared configuration
 install(
   DIRECTORY config/

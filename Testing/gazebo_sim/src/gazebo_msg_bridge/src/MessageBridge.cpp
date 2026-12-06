@@ -50,6 +50,42 @@ void MessageBridge::Configure(const gz::sim::Entity &_entity,
 
     ros_pub_positionAct_ = ros_node_->create_publisher<nav_msgs::msg::Odometry>(
         std::string(interf_topics_positionAct), 10);
+
+    // IMU: the SDF sensor publishes on the same topic name in Gazebo, forward every sample to ROS
+    ros_pub_imu_ = ros_node_->create_publisher<sensor_msgs::msg::Imu>(
+        std::string(interf_topics_sensors_imu), 10);
+    gz_node_.Subscribe(std::string(interf_topics_sensors_imu), &MessageBridge::callback_imu, this);
+}
+
+
+void MessageBridge::callback_imu(const gz::msgs::IMU &_msg) {
+    sensor_msgs::msg::Imu msgImu;
+    msgImu.header.frame_id = std::string(interf_frames_vehicle_imu);
+    msgImu.header.stamp.sec = _msg.header().stamp().sec();
+    msgImu.header.stamp.nanosec = _msg.header().stamp().nsec();
+
+    msgImu.orientation.x = _msg.orientation().x();
+    msgImu.orientation.y = _msg.orientation().y();
+    msgImu.orientation.z = _msg.orientation().z();
+    msgImu.orientation.w = _msg.orientation().w();
+
+    msgImu.angular_velocity.x = _msg.angular_velocity().x();
+    msgImu.angular_velocity.y = _msg.angular_velocity().y();
+    msgImu.angular_velocity.z = _msg.angular_velocity().z();
+
+    msgImu.linear_acceleration.x = _msg.linear_acceleration().x();
+    msgImu.linear_acceleration.y = _msg.linear_acceleration().y();
+    msgImu.linear_acceleration.z = _msg.linear_acceleration().z();
+
+    // covariance = variance on the diagonal, from the noise configured for the simulated sensor
+    const double varGyro = config_sensors_imu_stddev_yaw_rate * config_sensors_imu_stddev_yaw_rate;
+    const double varAccel = config_sensors_imu_stddev_accel * config_sensors_imu_stddev_accel;
+    for (int i : {0, 4, 8}) {
+        msgImu.angular_velocity_covariance[i] = varGyro;
+        msgImu.linear_acceleration_covariance[i] = varAccel;
+    }
+
+    ros_pub_imu_->publish(msgImu);
 }
 
 
@@ -101,15 +137,13 @@ void MessageBridge::PostUpdate(
     const float steeringAngle = 0.5f * (leftSteeringPosition_ + rightSteeringPosition_);
     const float steeringSpeed = 0.5f * (leftSteeringSpeed_ + rightSteeringSpeed_);
 
-    // Wheel encoder: translational speed of the car, measured on the chassis
     geometry_msgs::msg::TwistWithCovarianceStamped msgWheelEncoder;
     msgWheelEncoder.header.frame_id = std::string(interf_frames_vehicle_chassis);
     msgWheelEncoder.header.stamp = timestamp;
     msgWheelEncoder.twist.twist.linear.x = rotSpeed * config_vehicle_wheels_radius;
-    msgWheelEncoder.twist.covariance[0] = 0.01;
+    msgWheelEncoder.twist.covariance[0] = config_sensors_wheelencoder_stddev * config_sensors_wheelencoder_stddev;
     ros_pub_wheelEncoder_->publish(msgWheelEncoder);
 
-    // Steering angle of the front wheels
     sensor_msgs::msg::JointState msgSteeringAngle;
     msgSteeringAngle.header.frame_id = std::string(interf_frames_vehicle_chassis);
     msgSteeringAngle.header.stamp = timestamp;
@@ -118,7 +152,6 @@ void MessageBridge::PostUpdate(
     msgSteeringAngle.velocity.push_back(steeringSpeed);
     ros_pub_steeringAngle_->publish(msgSteeringAngle);
 
-    // Actual (ground truth) vehicle pose in the map
     nav_msgs::msg::Odometry msgState;
     msgState.header.frame_id = std::string(interf_frames_map);
     msgState.header.stamp = timestamp;

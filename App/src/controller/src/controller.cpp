@@ -42,7 +42,7 @@ Controller::Controller()
 
   pub_debug_ = create_publisher<car_msgs::msg::DebugController>(
     static_cast<std::string>(Config::Topics::Debug::controller), 10);
-  pub_motionControl_ = create_publisher<car_msgs::msg::MotionControl>(
+  pub_motionControl_ = create_publisher<geometry_msgs::msg::TwistStamped>(
     static_cast<std::string>(interf_topics_motionControl), 10);
   pub_closestNodeDisp_ = create_publisher<geometry_msgs::msg::PoseStamped>(
     static_cast<std::string>(Config::Topics::closestNodeDisp), 10);
@@ -58,11 +58,11 @@ Controller::Controller()
     static_cast<std::string>(Config::Topics::globalPath), 10, 
     std::bind(&Controller::callback_path, this, _1));
   sub_laserScan_ = create_subscription<sensor_msgs::msg::LaserScan>(
-    static_cast<std::string>(interf_topics_lidar), 10, 
+    static_cast<std::string>(interf_topics_sensors_lidar), 10, 
     std::bind(&Controller::callback_laserscan, this, _1));
-  sub_measurements_ = create_subscription<car_msgs::msg::SensorMeasurements>(
-		static_cast<std::string>(config_topics_sensorMeasurements), 10,
-		std::bind(&Controller::callback_measurements, this, _1));
+  sub_steeringAngle_ = create_subscription<sensor_msgs::msg::JointState>(
+		static_cast<std::string>(interf_topics_sensors_steeringAngle), 10,
+		std::bind(&Controller::callback_steeringAngle, this, _1));
   sub_occGrid_ = create_subscription<nav_msgs::msg::OccupancyGrid>(
     static_cast<std::string>(Config::Topics::costMap), 10, 
     std::bind(&Controller::callback_occGrid, this, _1));
@@ -111,8 +111,8 @@ void Controller::callback_path(const nav_msgs::msg::Path::SharedPtr msg) {
   publish_motionControl();
 }
 
-void Controller::callback_measurements(const car_msgs::msg::SensorMeasurements::SharedPtr msg) {
-  steeringAngleAct_ = msg->cjmcu103_angle;
+void Controller::callback_steeringAngle(const sensor_msgs::msg::JointState::SharedPtr msg) {
+  if (!msg->position.empty()) steeringAngleAct_ = msg->position[0];
 }
 
 void Controller::callback_occGrid(const nav_msgs::msg::OccupancyGrid::SharedPtr msg) {
@@ -183,9 +183,11 @@ void Controller::publish_motionControl() {
   auto [speed, steering_angle] = calcSteering();
   float yaw_rate = (speed / config_vehicle_wheelbase) * std::tan(steering_angle);
 
-  car_msgs::msg::MotionControl msg;
-  msg.yaw_rate = yaw_rate; 
-  msg.speed = speed; 
+  geometry_msgs::msg::TwistStamped msg;
+  msg.header.stamp = get_clock()->now();
+  msg.header.frame_id = lastPath_->header.frame_id;
+  msg.twist.linear.x = speed;
+  msg.twist.angular.z = yaw_rate;
 
   pub_motionControl_->publish(msg);
 }

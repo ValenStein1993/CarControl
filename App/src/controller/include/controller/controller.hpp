@@ -7,18 +7,16 @@
 
 #include "rclcpp/rclcpp.hpp"
 
-#include "car_msgs/msg/vehicle_state.hpp"
-#include "car_msgs/msg/motion_control.hpp"
-#include "car_msgs/msg/node_state.hpp"
 #include "car_msgs/msg/debug_controller.hpp"
-#include "car_msgs/msg/sensor_measurements.hpp"
 #include "car_msgs/msg/path_node.hpp"
 
 #include "common/basenode.hpp"
 #include <nav_msgs/msg/occupancy_grid.hpp>
 #include <nav_msgs/msg/path.hpp>
 #include <sensor_msgs/msg/laser_scan.hpp>
+#include <sensor_msgs/msg/joint_state.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
+#include <geometry_msgs/msg/twist_stamped.hpp>
 #include <nav_msgs/msg/map_meta_data.hpp>
 #include "common/datatypes.hpp"
 
@@ -66,7 +64,7 @@ class Controller : public BaseNode {
     nav_msgs::msg::MapMetaData* gridMetaData_;
 
     rclcpp::Publisher<car_msgs::msg::DebugController>::SharedPtr pub_debug_;
-  	rclcpp::Publisher<car_msgs::msg::MotionControl>::SharedPtr pub_motionControl_;
+  	rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr pub_motionControl_;
     rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr pub_closestNodeDisp_;
     rclcpp::Publisher<car_msgs::msg::PathNode>::SharedPtr pub_closestNode_;
     rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr pub_closestNodePathDisp_;
@@ -78,14 +76,14 @@ class Controller : public BaseNode {
     rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr sub_vehiclePose_;
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr sub_laserScan_;
     rclcpp::Subscription<nav_msgs::msg::Path>::SharedPtr sub_path_;
-    rclcpp::Subscription<car_msgs::msg::SensorMeasurements>::SharedPtr sub_measurements_;
+    rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr sub_steeringAngle_;
     rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr sub_occGrid_;
 
 
     void callback_vehiclePose(const geometry_msgs::msg::PoseStamped::SharedPtr msg);
     void callback_path(const nav_msgs::msg::Path::SharedPtr msg);
     void callback_laserscan(const sensor_msgs::msg::LaserScan::SharedPtr msg);
-    void callback_measurements(const car_msgs::msg::SensorMeasurements::SharedPtr msg);
+    void callback_steeringAngle(const sensor_msgs::msg::JointState::SharedPtr msg);
     void callback_occGrid(const nav_msgs::msg::OccupancyGrid::SharedPtr msg);
 
 

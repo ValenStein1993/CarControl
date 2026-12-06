@@ -7,12 +7,14 @@
 #include <gz/sim/System.hh>
 #include <gz/sim/EntityComponentManager.hh>
 #include <gz/msgs/model.pb.h>
+#include <gz/msgs/imu.pb.h>
 #include <gz/transport/Node.hh>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp/executors/single_threaded_executor.hpp>
 #include <geometry_msgs/msg/twist_with_covariance_stamped.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
+#include <sensor_msgs/msg/imu.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 
 class MessageBridge:
@@ -46,6 +48,7 @@ private:
     gz::sim::Entity modelEntity_;
 
     void callback_jointState(const gz::msgs::Model &_msg);
+    void callback_imu(const gz::msgs::IMU &_msg);
 
     std::chrono::steady_clock::duration lastPublishTime_{0};
 
@@ -58,6 +61,7 @@ private:
     rclcpp::Publisher<geometry_msgs::msg::TwistWithCovarianceStamped>::SharedPtr ros_pub_wheelEncoder_;
     rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr ros_pub_steeringAngle_;
     rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr ros_pub_positionAct_;
+    rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr ros_pub_imu_;
 
     gz::msgs::Model lastJointState_;
     std::mutex jointStateMutex_;

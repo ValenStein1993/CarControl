@@ -2,7 +2,9 @@
 *
 !App/src
 !Testing/gazebo_sim/src
+!Testing/gazebo_sim/scripts
 !Testing/carla_sim/src
+!Testing/carla_sim/scripts
 !Integration/Docker/entrypoint.sh
 !Integration/Scripts
 

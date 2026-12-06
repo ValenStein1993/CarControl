@@ -42,7 +42,6 @@ namespace Config::Topics {
     constexpr std::string_view closestNode = "/path/closest_node";
     constexpr std::string_view closestNodeDisp = "/path/closest_node_disp";
     constexpr std::string_view closestNodePath = "/path/closest_node_path";
-    constexpr std::string_view motionControl = "/motion_control";
     constexpr std::string_view odomEkf = "/odom";
     constexpr std::string_view poseCrtgrphr = "/tracked_pose";
 

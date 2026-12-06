@@ -5,59 +5,60 @@ import numpy as np
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_ros.actions import Node
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.parameter_descriptions import ParameterValue
 
 LOG_LEVEL = 'INFO'
 DEBUG = True
 
 def generate_launch_description():
     config_dir = os.path.join(get_package_share_directory('common'), 'config')
-    with open(os.path.join(config_dir, 'config.yaml'), 'r') as f:
-        config = yaml.safe_load(f)
-
-    phi = config['position']['yaw_init']
-    x_ = config['position']['x_target'] - config['position']['x_init']
-    y_ = config['position']['y_target'] - config['position']['y_init']
-    x_target = x_ * np.cos(phi) + y_ * np.sin(phi)
-    y_target = -x_ * np.sin(phi) + y_ * np.cos(phi)
+    with open(os.path.join(config_dir, 'config_veh.yaml'), 'r') as f:
+        config_veh = yaml.safe_load(f)
+    with open(os.path.join(config_dir, 'config_interface.yaml'), 'r') as f:
+        config_interf = yaml.safe_load(f)
 
     return LaunchDescription([
+        DeclareLaunchArgument('x_target', default_value='0.0'),
+        DeclareLaunchArgument('y_target', default_value='0.0'),
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            arguments=[str(config['sensors']['lidar']['pos_chassis']['x']), 
-                       str(config['sensors']['lidar']['pos_chassis']['y']), 
-                       str(config['sensors']['lidar']['pos_chassis']['z']), 
+            arguments=[str(config_veh['sensors']['lidar']['pos_chassis']['x']), 
+                       str(config_veh['sensors']['lidar']['pos_chassis']['y']), 
+                       str(config_veh['sensors']['lidar']['pos_chassis']['z']), 
                        '0.0', '0.0', '0.0', 
-                       config['frames']['vehicle']['chassis'], 
-                       config['frames']['vehicle']['lidar']]
+                       config_interf['frames']['vehicle']['chassis'], 
+                       config_interf['frames']['vehicle']['lidar']]
         ),
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            arguments=[str(config['sensors']['imu']['pos_chassis']['x']), 
-                       str(config['sensors']['imu']['pos_chassis']['y']), 
-                       str(config['sensors']['imu']['pos_chassis']['z']), 
+            arguments=[str(config_veh['sensors']['imu']['pos_chassis']['x']), 
+                       str(config_veh['sensors']['imu']['pos_chassis']['y']), 
+                       str(config_veh['sensors']['imu']['pos_chassis']['z']), 
                        '0.0', '0.0', '0.0', 
-                       config['frames']['vehicle']['chassis'], 
-                       config['frames']['vehicle']['imu']]
+                       config_interf['frames']['vehicle']['chassis'], 
+                       config_interf['frames']['vehicle']['imu']]
         ),
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            arguments=[str(0.5 * (config['vehicle']['chassis']['main']['length'] + config['vehicle']['chassis']['front']['length'])), 
+            arguments=[str(0.5 * (config_veh['vehicle']['chassis']['main']['length'] + config_veh['vehicle']['chassis']['front']['length'])), 
                        '0.0', '0.0', 
                        '0.0', '0.0', '0.0', 
-                       config['frames']['vehicle']['chassis'], 
-                       config['frames']['vehicle']['front_axle']]
+                       config_interf['frames']['vehicle']['chassis'], 
+                       config_interf['frames']['vehicle']['front_axle']]
         ),
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            arguments=[str(-0.5 * (config['vehicle']['wheelbase'] - config['vehicle']['chassis']['front']['length'])), 
+            arguments=[str(-0.5 * (config_veh['vehicle']['wheelbase'] - config_veh['vehicle']['chassis']['front']['length'])), 
                         '0.0', '0.0', 
                         '0.0', '0.0', '0.0', 
-                        config['frames']['vehicle']['chassis'], 
-                        config['frames']['vehicle']['rear_axle']]
+                        config_interf['frames']['vehicle']['chassis'], 
+                        config_interf['frames']['vehicle']['rear_axle']]
         ),
         Node(
             package='odometry',
@@ -75,8 +76,8 @@ def generate_launch_description():
             executable='planner',
             parameters=[{
                 'use_sim_time': True,
-                'x_target': float(x_target),
-                'y_target': float(y_target),
+                'x_target': ParameterValue(LaunchConfiguration('x_target'), value_type=float),
+                'y_target': ParameterValue(LaunchConfiguration('y_target'), value_type=float),
                 'debug': DEBUG
             }],
             arguments=[
@@ -106,7 +107,8 @@ def generate_launch_description():
                 '-configuration_directory', config_dir,
                 '-configuration_basename', 'config_cartographer.lua',
                 '--ros-args',
-                '-r', f"tracked_pose:={config['topics']['poseCrtgrphr']}",
+                '-r', 'tracked_pose:=/tracked_pose', 
+                '-r', 'scan:=/sensors/lidar'
             ],
         ),
         Node(
@@ -116,13 +118,13 @@ def generate_launch_description():
                 'use_sim_time': True, 
                 }],
             arguments=[
-                '-resolution', str(config['occgrid']['resolution']),
+                '-resolution', str(config_veh['map']['resolution']),
                 '-publish_period_sec', '1.0',
                 '-include_frozen_submaps', 'true',
                 '-include_unfrozen_submaps', 'true',
-                '-occupancy_grid_topic', config['topics']['occupancyGrid'],
+                '-occupancy_grid_topic', '/occupancy_grid',
                 '--ros-args',
-                '-r', f"/map:={config['topics']['occupancyGrid']}",
+                '-r', '/map:=/occupancy_grid',
             ],
         ),
         Node(

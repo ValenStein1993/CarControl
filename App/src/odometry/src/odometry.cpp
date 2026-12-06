@@ -11,16 +11,13 @@
 #include "common/utils.hpp"
 #include "common/config_app.hpp"
 
-#include "car_msgs/msg/sensor_measurements.hpp"
-#include "car_msgs/msg/sensor_calibration.hpp"
-#include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
-#include "car_msgs/msg/node_state.hpp"
-#include "geometry_msgs/msg/transform_stamped.hpp"
+#include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
+#include <geometry_msgs/msg/transform_stamped.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 
 #include <tf2/utils.hpp>
-#include "tf2/LinearMath/Quaternion.hpp"
-#include "tf2_ros/transform_broadcaster.hpp"
+#include <tf2/LinearMath/Quaternion.hpp>
+#include <tf2_ros/transform_broadcaster.hpp>
 
 
 using std::placeholders::_1;
@@ -32,15 +29,17 @@ Odometry::Odometry()
 	pub_odomEkf_ = create_publisher<nav_msgs::msg::Odometry>(
 		static_cast<std::string>(Config::Topics::odomEkf), 10);
 
-	sub_measurements_ = create_subscription<car_msgs::msg::SensorMeasurements>(
-		static_cast<std::string>(config_topics_sensorMeasurements), 10,
-		std::bind(&Odometry::callback_measurements, this, _1));
-	sub_calibration_ = create_subscription<car_msgs::msg::SensorCalibration>(
-		static_cast<std::string>(interf_topics_sensorCalibration), 10,
-		std::bind(&Odometry::callback_calibration, this, _1));
-	sub_motionControl_ = create_subscription<car_msgs::msg::MotionControl>(
+	sub_imu_ = create_subscription<sensor_msgs::msg::Imu>(
+		static_cast<std::string>(interf_topics_sensors_imu), 10,
+		std::bind(&Odometry::callback_imu, this, _1));
+	sub_wheelencoder_ = create_subscription<geometry_msgs::msg::TwistWithCovarianceStamped>(
+		static_cast<std::string>(interf_topics_sensors_wheelencoder), 10,
+		std::bind(&Odometry::callback_wheelencoder, this, _1));
+	sub_motionControl_ = create_subscription<geometry_msgs::msg::TwistStamped>(
 		static_cast<std::string>(interf_topics_motionControl), 10,
 		std::bind(&Odometry::callback_motionControl, this, _1));
+
+	add_timer(100ms, &Odometry::publish_odom);
 
 	tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
   	tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
@@ -51,6 +50,14 @@ Odometry::Odometry()
 
 
 void Odometry::publish_odom() {
+	if (!rear_to_chassis_) {
+		rear_to_chassis_ = Common::TfUtils::lookupRearAxleToBaseTransform(tf_buffer_);
+		if (!rear_to_chassis_) return;
+		else initStateSpace();
+	}
+
+    updateStateSpaceOdom();
+
 	// EKF state = pose of the rear axle in odom
 	const float v = stateSpace_.ekf.x[2];
 	const float psi = stateSpace_.ekf.x[3];
@@ -63,8 +70,8 @@ void Odometry::publish_odom() {
 
 	// Vehicle State
 	nav_msgs::msg::Odometry odomEkfMsg;
-	odomEkfMsg.header.frame_id = config_frames_odom;
-	odomEkfMsg.child_frame_id = config_frames_vehicle_chassis;
+	odomEkfMsg.header.frame_id = interf_frames_odom;
+	odomEkfMsg.child_frame_id = interf_frames_vehicle_chassis;
 	odomEkfMsg.header.stamp = get_clock()->now();
 
 	tf2::toMsg(odom_to_chassis, odomEkfMsg.pose.pose);
@@ -89,58 +96,16 @@ void Odometry::publish_odom() {
 	pub_odomEkf_->publish(odomEkfMsg);
 }
 
-
-void Odometry::callback_measurements(const car_msgs::msg::SensorMeasurements::SharedPtr msg) {
-	// EKF runs on the rear axle: wait for the static offset to base_link
-	if (!rear_to_chassis_) {
-		rear_to_chassis_ = Common::TfUtils::lookupRearAxleToBaseTransform(tf_buffer_);
-		if (!rear_to_chassis_) return;
-		else initStateSpace();
-	}
-
-	rclcpp::Time currentTimestamp = msg->header.stamp;
-
-	if (!sensorConfig_.isCalibrated) {
-		return;
-	}
-	
-	if (firstMessage_) {
-		lastTimestamp_ = currentTimestamp;
-		firstMessage_ = false;
-		return;
-	}
-	
-    float dt = (currentTimestamp - lastTimestamp_).seconds();
-    lastTimestamp_ = currentTimestamp;
-
-	// if vehicle is idle and there is no command to move, skip the update to avoid drift in the EKF
-	if (lastMotionControl_ && lastMotionControl_->speed == 0.0f && msg->wheelencoder_translspeed < 1e-8f) {
-		RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "Vehicle is not in motion, skip odometry.");
-		// state unchanged, but Cartographer needs odometry up to the current time
-		publish_odom();
-		return;
-	}
-
-    updateStateSpaceOdom(
-		dt,
-        msg->mpu6050_accel_x,
-        msg->wheelencoder_translspeed,
-        msg->mpu6050_gyro_z
-    );
-
-	publish_odom();
+void Odometry::callback_imu(const sensor_msgs::msg::Imu::SharedPtr msg) {
+	lastImu_ = msg;
 }
 
-void Odometry::callback_calibration(const car_msgs::msg::SensorCalibration::SharedPtr msg) {
-	sensorConfig_.isCalibrated = msg->is_calibrated;
-	sensorConfig_.var_accel_x = msg->mpu6050_var_accel_x;
-	sensorConfig_.var_accel_y = msg->mpu6050_var_accel_y;
-	sensorConfig_.var_gyro_z = msg->mpu6050_var_gyro_z;
-	sensorConfig_.var_angle = msg->cjmcu103_var_angle;
-	sensorConfig_.var_rotspeed = msg->wheelencoder_var_rotspeed;
+void Odometry::callback_wheelencoder(const geometry_msgs::msg::TwistWithCovarianceStamped::SharedPtr msg) {
+	lastWheelEncoder_ = msg;
 }
 
-void Odometry::callback_motionControl(const car_msgs::msg::MotionControl::SharedPtr msg) {
+
+void Odometry::callback_motionControl(const geometry_msgs::msg::TwistStamped::SharedPtr msg) {
 	lastMotionControl_ = msg;
 }
 
@@ -156,14 +121,39 @@ void Odometry::initStateSpace() {
 	stateSpace_.ekf.x[3] = tf2::getYaw(odom_to_rear0.getRotation());
 }
 
-void Odometry::updateStateSpaceOdom(
-	float dt, 
-	float accel_x, 
-	float translSpeed, 
-	float gyro_z) {
+void Odometry::updateStateSpaceOdom() {
 	// x = {x, y, v, phi};
 	// z = {v}
 
+	if (!lastWheelEncoder_ || !lastImu_) {
+		RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "Waiting for sensor data to be available.");
+		return;
+	}
+
+	float accel_x = lastImu_->linear_acceleration.x;
+	float translSpeed = lastWheelEncoder_->twist.twist.linear.x;
+	float gyro_z = lastImu_->angular_velocity.z; 
+	float var_accel_x = lastImu_->linear_acceleration_covariance[0];
+	float var_gyro_z = lastImu_->angular_velocity_covariance[8];
+	float var_rotspeed = lastWheelEncoder_->twist.covariance[0];
+
+	rclcpp::Time currentTimestamp = get_clock()->now();
+
+	if (lastTimestamp_.nanoseconds() == 0) {
+		lastTimestamp_ = currentTimestamp;
+		return;
+	}
+	
+    float dt = (currentTimestamp - lastTimestamp_).seconds();
+    lastTimestamp_ = currentTimestamp;
+
+	// if vehicle is idle and there is no command to move, skip the update to avoid drift in the EKF
+	if (lastMotionControl_ && lastMotionControl_->twist.linear.x == 0.0f && std::abs(translSpeed) < 1e-8f) {
+		RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "Vehicle is not in motion, skip odometry.");
+		return;
+	}
+
+	// Update the state space with the new measurements and inputs
 	_float_t* x = stateSpace_.ekf.x;
 
 	stateSpace_.u[0] = accel_x;
@@ -201,12 +191,12 @@ void Odometry::updateStateSpaceOdom(
 	stateSpace_.Q[0] = stddev_modelPos * stddev_modelPos;
 	stateSpace_.Q[5] = stddev_modelPos * stddev_modelPos;
 	// calculate Q from measurement noise W as Q = GWG with G as input jacobian
-	stateSpace_.Q[10] = stddev_modelPos * stddev_modelPos + std::pow(dt, 2) * sensorConfig_.var_accel_x;
+	stateSpace_.Q[10] = stddev_modelPos * stddev_modelPos + std::pow(dt, 2) * var_accel_x;
 	// cov = model accuracy + dt^2 * var_gyro
-	stateSpace_.Q[15] = stddev_modelOrntn * stddev_modelOrntn + std::pow(dt, 2) * sensorConfig_.var_gyro_z;
+	stateSpace_.Q[15] = stddev_modelOrntn * stddev_modelOrntn + std::pow(dt, 2) * var_gyro_z;
 
 	// ---- measurement covariance ----
-	stateSpace_.R[0] = sensorConfig_.var_rotspeed;
+	stateSpace_.R[0] = var_rotspeed;
 
 	// prediction step with model and inputs
 	ekf_predict(&stateSpace_.ekf, stateSpace_.fx, stateSpace_.F, stateSpace_.Q);

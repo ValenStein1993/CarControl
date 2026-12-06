@@ -14,13 +14,13 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(car_msgs REQUIRED)
 find_package(common REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 add_executable(odometry src/odometry.cpp)
 
@@ -29,9 +29,9 @@ target_include_directories(odometry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 ament_target_dependencies(odometry 
   rclcpp 
-  car_msgs 
   common 
   geometry_msgs 
+  sensor_msgs
   tf2_ros 
   nav_msgs
   tf2

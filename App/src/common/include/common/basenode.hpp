@@ -21,7 +21,7 @@ class BaseNode : public rclcpp::Node {
         void add_timer(std::chrono::duration<Rep, Period> period,
             void (Class::*callback)()) 
         {
-            timers_.push_back(create_wall_timer(period,
+            timers_.push_back(create_timer(period,
                 std::bind(callback, static_cast<Class*>(this)))
             );
         }
