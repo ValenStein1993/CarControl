@@ -3,6 +3,7 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 
+source /opt/ros/jazzy/setup.bash
 source "$ROOT/App/install/setup.bash"
 source "$ROOT/Testing/gazebo_sim/install/setup.bash"
 

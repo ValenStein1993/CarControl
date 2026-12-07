@@ -15,11 +15,10 @@ FROM app AS gazebo
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-jazzy-ros-gz libegl1 libegl-mesa0 libgl1-mesa-dri && rm -rf /var/lib/apt/lists/*
 COPY Testing/gazebo_sim Testing/gazebo_sim
-RUN . /opt/ros/jazzy/setup.sh && cd Testing/gazebo_sim/scripts && ./build_app.sh
-RUN . /opt/ros/jazzy/setup.sh && . App/install/setup.sh && cd Testing/gazebo_sim/scripts && ./build_sim.sh && rm -rf build log
+RUN . /opt/ros/jazzy/setup.sh && cd Testing/gazebo_sim/scripts && ./build_app.sh && rm -rf App/build App/log
+RUN . /opt/ros/jazzy/setup.sh && cd Testing/gazebo_sim/scripts && ./build_sim.sh && rm -rf Testing/gazebo_sim/build Testing/gazebo_sim/log
 ENV LIBGL_ALWAYS_SOFTWARE=1
-COPY Integration/Docker/entrypoint.sh /entrypoint.sh
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["/carcontrol/Testing/gazebo_sim/scripts/run_sim.sh"]
 
 # ---------- target 2: CARLA  ----------
 FROM app AS carla
