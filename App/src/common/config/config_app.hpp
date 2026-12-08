@@ -21,12 +21,11 @@ namespace Config::Costmap {
 
 namespace Config::Vehicle {
     constexpr float width = config_vehicle_wheeltrack + config_vehicle_wheels_width;
-    constexpr float length = config_vehicle_chassis_main_length + config_vehicle_chassis_front_length;
 }
 
 namespace Config::Footprint {
     constexpr int n_circles = 3;
-    constexpr float spacing = Config::Vehicle::length / n_circles;
+    constexpr float spacing = config_vehicle_chassis_length / n_circles;
     const float radius = std::sqrt(0.25f * spacing * spacing + 0.25f * Config::Vehicle::width * Config::Vehicle::width);
 }
 

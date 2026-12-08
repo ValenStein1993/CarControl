@@ -429,7 +429,7 @@ float Planner::moveVehicle(Pose& start, float s, float phi, Pose& end, float& av
   };
 
   // rear axle position measured from the rear end of the vehicle (rear overhang)
-  constexpr float x_rearAxle = 0.5f * (Config::Vehicle::length - config_vehicle_wheelbase);
+  constexpr float x_rearAxle = 0.5f * (config_vehicle_chassis_length - config_vehicle_wheelbase);
   // circle centers relative to the rear axle
   constexpr std::array<float, Config::Footprint::n_circles> circles_x = [] {
         std::array<float, Config::Footprint::n_circles> xs{};

@@ -45,7 +45,7 @@ def generate_launch_description():
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            arguments=[str(0.5 * (config_veh['vehicle']['chassis']['main']['length'] + config_veh['vehicle']['chassis']['front']['length'])), 
+            arguments=[str(0.5 * config_veh['vehicle']['wheelbase']), 
                        '0.0', '0.0', 
                        '0.0', '0.0', '0.0', 
                        config_interf['frames']['vehicle']['chassis'], 
@@ -54,7 +54,7 @@ def generate_launch_description():
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            arguments=[str(-0.5 * (config_veh['vehicle']['wheelbase'] - config_veh['vehicle']['chassis']['front']['length'])), 
+            arguments=[str(-0.5 * config_veh['vehicle']['wheelbase']), 
                         '0.0', '0.0', 
                         '0.0', '0.0', '0.0', 
                         config_interf['frames']['vehicle']['chassis'], 

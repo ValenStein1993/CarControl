@@ -23,7 +23,7 @@ lidar.enable_for_ros()
 lidar.listen(lambda m: print(f"  lidar frame {m.frame}: {len(m)} points"))
 
 try:
-    while True:                               
+    while True:                    
         loc = vehicle.get_location()
         print(f"car at x={loc.x:.1f} y={loc.y:.1f}, speed={vehicle.get_velocity().length():.1f} m/s")
         time.sleep(1)
