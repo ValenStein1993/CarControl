@@ -1,0 +1,32 @@
+map:
+  resolution: 0.1
+sensors:
+  imu:
+    pos_chassis:
+      x: -0.0292
+      y: -0.0
+      z: -0.7359
+    stddev:
+      accel: 0.02
+      yaw_rate: 0.01
+  lidar:
+    pos_chassis:
+      x: -0.0292
+      y: -0.0
+      z: 1.2641
+    stddev: 0.02
+  potentiometer:
+    stddev: 0.001
+  wheelencoder:
+    stddev: 0.01
+vehicle:
+  max_steering: 1.2217
+  wheelbase: 3.0046
+  wheeltrack: 1.6668
+  chassis:
+    length: 4.7918
+    height: 1.4877
+    width: 2.1635
+  wheels:
+    radius: 0.37
+    width: 0.22

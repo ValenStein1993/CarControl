@@ -6,6 +6,7 @@
         {% set chassis_main_width = vehicle.chassis.width %}
         {% set chassis_front_width = 0.25 * vehicle.chassis.width %}
         {% set wheels_mass = 0.1 %}
+        {% set wheels_width = 0.015 %}
         {% set chassis_mass = 1.15 %}
         {% set x_chassis_center = 0.5 * chassis_front_length %}
 
@@ -120,7 +121,7 @@
             </sensor>
         </link>
         <link name='pos_front_axle'>
-            <pose relative_to='chassis'>{{ 0.5 * vehicle.wheelbase }} 0 -0.005 0 0 0</pose>
+            <pose relative_to='chassis'>{{ vehicle.chassis.front_axle }} 0 -0.005 0 0 0</pose>
         </link>
         <link name='front_axle'>
             <pose relative_to='pos_front_axle'>0 0 0 -1.5707 0 0</pose>
@@ -128,7 +129,7 @@
                 <geometry>
                     <cylinder>
                         <radius>0.002</radius>
-                        <length>{{ vehicle.wheeltrack - vehicle.wheels.width }}</length>
+                        <length>{{ vehicle.wheeltrack - wheels_width }}</length>
                     </cylinder>
                 </geometry>
                 <material>
@@ -137,7 +138,7 @@
             </visual>
         </link>
         <link name='pos_rear_axle'>
-            <pose relative_to='chassis'>{{ -0.5 * vehicle.wheelbase }} 0 -0.005 0 0 0</pose>
+            <pose relative_to='chassis'>{{ vehicle.chassis.rear_axle }} 0 -0.005 0 0 0</pose>
         </link>
         <link name='rear_axle'>
             <pose relative_to='pos_rear_axle'>0 0 0 -1.5707 0 0</pose>
@@ -145,7 +146,7 @@
                 <geometry>
                     <cylinder>
                         <radius>0.002</radius>
-                        <length>{{ vehicle.wheeltrack - vehicle.wheels.width }}</length>
+                        <length>{{ vehicle.wheeltrack - wheels_width }}</length>
                     </cylinder>
                 </geometry>
                 <material>
@@ -164,23 +165,23 @@
             <inertial>
                 <mass>{{ wheels_mass }}</mass>
                 <inertia>
-                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</ixx>
+                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</ixx>
                     <ixy>0</ixy>
                     <ixz>0</ixz>
-                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</iyy>
+                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</iyy>
                     <iyz>0</iyz>
                     <izz>{{ 0.5 * wheels_mass * vehicle.wheels.radius ** 2 }}</izz>
                 </inertia>
             </inertial>
             <visual name='visual'>
                 <geometry>
-                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ vehicle.wheels.width }}</length></cylinder>
+                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ wheels_width }}</length></cylinder>
                 </geometry>
                 <material><diffuse>1.0 0.0 0.0 1</diffuse></material>
             </visual>
             <collision name='collision'>
                 <geometry>
-                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ vehicle.wheels.width }}</length></cylinder>
+                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ wheels_width }}</length></cylinder>
                 </geometry>
             </collision>
         </link>
@@ -189,23 +190,23 @@
             <inertial>
                 <mass>{{ wheels_mass }}</mass>
                 <inertia>
-                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</ixx>
+                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</ixx>
                     <ixy>0</ixy>
                     <ixz>0</ixz>
-                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</iyy>
+                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</iyy>
                     <iyz>0</iyz>
                     <izz>{{ 0.5 * wheels_mass * vehicle.wheels.radius ** 2 }}</izz>
                 </inertia>
             </inertial>
             <visual name='visual'>
                 <geometry>
-                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ vehicle.wheels.width }}</length></cylinder>
+                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ wheels_width }}</length></cylinder>
                 </geometry>
                 <material><diffuse>1.0 0.0 0.0 1</diffuse></material>
             </visual>
             <collision name='collision'>
                 <geometry>
-                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ vehicle.wheels.width }}</length></cylinder>
+                    <cylinder><radius>{{ vehicle.wheels.radius }}</radius><length>{{ wheels_width }}</length></cylinder>
                 </geometry>
             </collision>
         </link>
@@ -215,10 +216,10 @@
             <inertial>
                 <mass>{{ wheels_mass }}</mass>
                 <inertia>
-                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</ixx>
+                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</ixx>
                     <ixy>0</ixy>
                     <ixz>0</ixz>
-                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</iyy>
+                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</iyy>
                     <iyz>0</iyz>
                     <izz>{{ 0.5 * wheels_mass * vehicle.wheels.radius ** 2 }}</izz>
                 </inertia>
@@ -227,7 +228,7 @@
                 <geometry>
                     <cylinder>
                         <radius>{{ vehicle.wheels.radius }}</radius>
-                        <length>{{ vehicle.wheels.width }}</length>
+                        <length>{{ wheels_width }}</length>
                     </cylinder>
                 </geometry>
                 <material>
@@ -238,7 +239,7 @@
                 <geometry>
                     <cylinder>
                         <radius>{{ vehicle.wheels.radius }}</radius>
-                        <length>{{ vehicle.wheels.width }}</length>
+                        <length>{{ wheels_width }}</length>
                     </cylinder>
                 </geometry>
             </collision>
@@ -249,10 +250,10 @@
             <inertial>
                 <mass>{{ wheels_mass }}</mass>
                 <inertia>
-                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</ixx>
+                    <ixx>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</ixx>
                     <ixy>0</ixy>
                     <ixz>0</ixz>
-                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + vehicle.wheels.width ** 2) }}</iyy>
+                    <iyy>{{ 1/12 * wheels_mass * (3 * vehicle.wheels.radius ** 2 + wheels_width ** 2) }}</iyy>
                     <iyz>0</iyz>
                     <izz>{{ 0.5 * wheels_mass * vehicle.wheels.radius ** 2 }}</izz>
                 </inertia>
@@ -261,7 +262,7 @@
                 <geometry>
                     <cylinder>
                         <radius>{{ vehicle.wheels.radius }}</radius>
-                        <length>{{ vehicle.wheels.width }}</length>
+                        <length>{{ wheels_width }}</length>
                     </cylinder>
                 </geometry>
                 <material>
@@ -272,7 +273,7 @@
                 <geometry>
                     <cylinder>
                         <radius>{{ vehicle.wheels.radius }}</radius>
-                        <length>{{ vehicle.wheels.width }}</length>
+                        <length>{{ wheels_width }}</length>
                     </cylinder>
                 </geometry>
             </collision>
@@ -363,7 +364,6 @@
             <right_steering_joint>right_steering_joint</right_steering_joint>
             <kingpin_width>{{ chassis_main_width }}</kingpin_width>       <!-- matches wheel_separation -->
             <steering_limit>{{ 1.5 * vehicle.max_steering }}</steering_limit>     <!-- must match joint limits -->
-            <wheel_base>{{ vehicle.wheelbase }}</wheel_base>             <!-- distance front to rear axle -->
             <wheel_separation>{{ vehicle.wheeltrack }}</wheel_separation>
             <wheel_radius>{{ vehicle.wheels.radius }}</wheel_radius>
             <odom_publish_frequency>10</odom_publish_frequency>

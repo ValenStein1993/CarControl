@@ -20,13 +20,13 @@ namespace Config::Costmap {
 }
 
 namespace Config::Vehicle {
-    constexpr float width = config_vehicle_wheeltrack + config_vehicle_wheels_width;
+    constexpr float wheelbase = config_vehicle_chassis_front_axle - config_vehicle_chassis_rear_axle;
 }
 
 namespace Config::Footprint {
     constexpr int n_circles = 3;
     constexpr float spacing = config_vehicle_chassis_length / n_circles;
-    const float radius = std::sqrt(0.25f * spacing * spacing + 0.25f * Config::Vehicle::width * Config::Vehicle::width);
+    const float radius = std::sqrt(0.25f * spacing * spacing + 0.25f * config_vehicle_wheeltrack * config_vehicle_wheeltrack);
 }
 
 namespace Config::Planner {

@@ -40,7 +40,7 @@ Pose motion(const Pose& p, float s, float phi) {
   if (phi == 0.0f) {
     return {p.x + s * std::cos(p.th), p.y + s * std::sin(p.th), p.th};
   }
-  const float R = config_vehicle_wheelbase / std::tan(phi);
+  const float R = Config::Vehicle::wheelbase / std::tan(phi);
   const float dth = s / R;
   return {p.x + R * (std::sin(p.th + dth) - std::sin(p.th)),
           p.y - R * (std::cos(p.th + dth) - std::cos(p.th)),
@@ -429,7 +429,7 @@ float Planner::moveVehicle(Pose& start, float s, float phi, Pose& end, float& av
   };
 
   // rear axle position measured from the rear end of the vehicle (rear overhang)
-  constexpr float x_rearAxle = 0.5f * (config_vehicle_chassis_length - config_vehicle_wheelbase);
+  constexpr float x_rearAxle = 0.5f * config_vehicle_chassis_length - std::abs(config_vehicle_chassis_rear_axle);
   // circle centers relative to the rear axle
   constexpr std::array<float, Config::Footprint::n_circles> circles_x = [] {
         std::array<float, Config::Footprint::n_circles> xs{};

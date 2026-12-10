@@ -181,7 +181,7 @@ void Controller::publish_motionControl() {
   }
 
   auto [speed, steering_angle] = calcSteering();
-  float yaw_rate = (speed / config_vehicle_wheelbase) * std::tan(steering_angle);
+  float yaw_rate = (speed / Config::Vehicle::wheelbase) * std::tan(steering_angle);
 
   geometry_msgs::msg::TwistStamped msg;
   msg.header.stamp = get_clock()->now();
@@ -220,7 +220,7 @@ int Controller::getSegmentEnd(int first, int dir) const {
 
 Pose Controller::trackedAxle(const geometry_msgs::msg::Pose& p, int dir) const {
   const float theta = tf2::getYaw(p.orientation);
-  const float offset = (dir == 1) ? config_vehicle_wheelbase : 0.0f;
+  const float offset = (dir == 1) ? Config::Vehicle::wheelbase : 0.0f;
   return Pose{static_cast<float>(p.position.x) + offset * std::cos(theta),
               static_cast<float>(p.position.y) + offset * std::sin(theta),
               theta};
@@ -320,7 +320,7 @@ std::pair<float, float> Controller::calcSteering() {
   const float ratio = std::clamp((delta_phi - phiTol) / (phiErrMax - phiTol), 0.0f, 1.0f);
   const float speed = dir * std::max(maxSpeed * (1.0f - ratio), 0.001f);
 
-  const float yaw_rate = (speed / config_vehicle_wheelbase) * std::tan(phi);
+  const float yaw_rate = (speed / Config::Vehicle::wheelbase) * std::tan(phi);
 
   if (debug_) {
     debugMsg_.yaw_rate = yaw_rate;
